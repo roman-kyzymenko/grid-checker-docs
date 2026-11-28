@@ -3,7 +3,7 @@
 [English version]
 [Українська версія](uk)
 
-_Last updated: 2026-11-13_
+_Last updated: 2026-11-28_
 
 "Grid Checker - Полтава" is a private, non-government project. It is not affiliated with any government body, utility provider, or municipal organization in Ukraine.  
 The app provides a convenient way to view publicly available outage schedules and related data.
@@ -23,6 +23,7 @@ Grid Checker - Полтава:
 - does **not** serve ads
 - does **not** process payments
 - uses only publicly available data provided by the developer’s backend
+- shows notifications only if you turn them on, and you can turn them off at any time
 - communicates only with its own API servers and with the push services described in section 4
 
 Your data is never sold, shared, or used for tracking.
@@ -73,7 +74,7 @@ These datasets are publicly available and do not contain personal information.
 
 The app uses the developer’s own backend to fetch:
 
-- outage schedules
+- outage schedules, shown on the in-app Schedule page, in widgets and on Apple Watch
 - street lists for searching
 - widget update data
 
@@ -93,12 +94,7 @@ Widgets and Apple Watch complications may:
 All widget requests involve only publicly available data.  
 Widgets do **not** collect or store personal information.
 
-### 3.3. External Links
-
-The app may provide links to external services such as the developer’s Telegram bot.  
-Interactions with external services are governed by their respective privacy policies.
-
-### 3.4. Apple Watch
+### 3.3. Apple Watch
 
 The Apple Watch app shows the same publicly available schedules as the iPhone app. It gets them in two ways:
 
@@ -109,58 +105,48 @@ No personal data is exchanged between the iPhone and the Apple Watch.
 
 ---
 
-## 4. Push Notifications / Silent Background Messages
+## 4. Notifications
 
-The app does **not** send visible notifications to users.  
-However, the iOS (iPhone and Apple Watch) and Android versions use **silent background messages** to update widget data or trigger refreshes.
+The app can show you notifications, but only if you turn them on. Notifications are **off** until you enable them in the app and allow them when the system asks for permission.
 
-To deliver these messages, the operating system or Firebase service may generate an **opaque device token** (Apple) or **registration token** (Google):
+You choose what you receive:
 
-- These tokens are required by Apple or Google to route background messages.
-- They do **not** identify you personally.
-- They are not used, stored, or collected by the developer.
-- They are not sent to the developer’s backend.
-- They may be shared with Apple or Google solely for message delivery.
+- **outage reminders** — a reminder a few minutes before an outage starts, for the queues you pick and at the lead time you pick (for example, 10 minutes before)
+- **schedule change alerts** — a notification when the schedule for today or tomorrow is published or changed
 
-Silent background messages:
+Each type can be turned on or off separately, and you can turn all notifications off at any time, in the app or in the system settings. When system permission is revoked, the app turns its notifications off as well.
 
-- contain **no personal information**
-- are **not** device-targeted (topic-based only)
-- do **not** display alerts, badges, or sounds
-- are used exclusively to optimize widget refresh timing
+Notification settings (on/off, chosen queues, lead time) are stored only on your device.
 
----
+In addition, the app uses **silent background messages** that display nothing. They only tell the app and widgets that a new schedule is available, so the data is refreshed sooner.
 
-## 4.1. iOS and watchOS (FCM via APNs)
+### 4.1. iOS and watchOS
 
-The iPhone app and the Apple Watch app use Firebase Cloud Messaging (FCM) **only** for:
+- **Outage reminders and schedule change alerts are local notifications.** They are created and scheduled by the app on your iPhone from the schedule it has already downloaded. Their content does not come from any server, Firebase included. iOS may also show them on your paired Apple Watch.
+- **Silent background messages** are received through Firebase Cloud Messaging (FCM) and delivered by Apple Push Notification service (APNs). All installs subscribe to one shared topic, so these messages are not addressed to any specific device. They contain only the date of the updated schedule, and they display no alerts, badges, or sounds.
 
-- receiving topic-based silent background messages
-- refreshing schedule data in the app, widgets and watch complications
+To route silent messages, Apple generates a device token, and Firebase generates a registration token and an installation ID.  
+These are managed by Apple and Google. The developer does **not** access, use, or store them, and they are not sent to the developer’s backend.
 
-On Apple devices, these messages are delivered through Apple Push Notification service (APNs).  
-To route them, Apple generates a device token, and Firebase generates a registration token and an installation ID.  
-These are managed by Apple and Google. The developer does **not** access, use, or store them.
+### 4.2. Android
 
-The Firebase Cloud Messaging SDK, which is included in the app only to receive these messages, may send Google limited technical diagnostic data about how the push service itself works (for example, whether messages are delivered).  
-This is Google’s diagnostics of its own service, not analytics of how you use the app. It is not linked to you and is not used for tracking or advertising. The developer can see only aggregated delivery statistics in the Firebase console, never data about individual users or devices.
+The Android version offers the same notification features, but outage reminders are delivered differently:
 
----
+- **Outage reminders are sent through Firebase Cloud Messaging (FCM) topics.** For each combination of queue, lead time and app language there is a separate topic (for example, “queue 5, 15 minutes before, Ukrainian”). Based on your settings, the app subscribes your device only to the topics it needs, and unsubscribes when you change or turn off the settings. The developer’s server sends each reminder to a topic, not to a specific device.
+- **Schedule change alerts** are created locally on your device after a silent background message tells the app that a new schedule is available and the app downloads it.
+- **Silent background messages** use one shared topic, as on iOS.
 
-## 4.2. Android (FCM Silent Push)
+Topic subscriptions are handled between the app and Google’s FCM service. The developer’s server does **not** receive, store, or handle device tokens, and it cannot see which devices are subscribed to which topics. The topic names reflect only the queue, lead time and language, and contain no personal information.
 
-The Android version uses Firebase Cloud Messaging (FCM) **only** for:
-
-- receiving topic-based silent background messages
-- refreshing widget content automatically
-
-Firebase may generate a registration token and an installation ID as part of FCM functionality.  
+Firebase generates a registration token and an installation ID as part of FCM functionality.  
 These are managed by Google and are not used or stored by the developer.
 
-As on iOS, the Firebase Cloud Messaging SDK may send Google limited technical diagnostic data about how the push service itself works (for example, whether messages are delivered).  
+### 4.3. Firebase Cloud Messaging diagnostics
+
+On both platforms, the Firebase Cloud Messaging SDK, included in the app only to receive messages, may send Google limited technical diagnostic data about how the push service itself works (for example, whether messages are delivered).  
 This is Google’s diagnostics of its own service, not analytics of how you use the app. It is not linked to you and is not used for tracking or advertising. The developer can see only aggregated delivery statistics in the Firebase console, never data about individual users or devices.
 
-No visible notifications are shown on either platform.
+All notification messages contain **no personal information**.
 
 ---
 
@@ -172,6 +158,7 @@ The iPhone and Apple Watch apps may use the following system features:
 
 - **WidgetKit** — displays schedule data in Home Screen, Lock Screen and Smart Stack widgets and in watch face complications
 - **Background app refresh** — for periodic schedule updates on iPhone and Apple Watch
+- **User Notifications** — to schedule and show local outage reminders and schedule change alerts, only with your permission
 - **Firebase Cloud Messaging (via APNs)** — silent messages that trigger refreshes
 - **App Groups** — for storing settings and cached schedules shared between the app and its widgets (non-personal data only)
 - **WatchConnectivity** — sends the latest schedule and the app language from your iPhone to your Apple Watch
@@ -183,9 +170,10 @@ No personal data is stored in App Groups.
 The Android version may use:
 
 - **App Widgets framework** — to display outage schedules
-- **Background updates** — controlled by Android OS
-- **Firebase Cloud Messaging (FCM)** — for silent background refreshes
-- **SharedPreferences** — to store widget settings (non-personal data only)
+- **Background updates (WorkManager)** — controlled by Android OS
+- **Notifications permission** (Android 13 and later) — to show outage reminders and schedule change alerts, only with your permission
+- **Firebase Cloud Messaging (FCM)** — topic-based outage reminders and silent background refreshes
+- **SharedPreferences** — to store app, widget and notification settings (non-personal data only)
 
 No personal or device-identifiable data is stored.
 
@@ -194,13 +182,15 @@ No personal or device-identifiable data is stored.
 ## 6. Third-Party Services
 
 ### iOS and watchOS
-- Firebase Cloud Messaging (Google), delivered through Apple Push Notification service (APNs)
+- Firebase Cloud Messaging (Google), delivered through Apple Push Notification service (APNs) — silent background messages only
 
 ### Android
-- Firebase Cloud Messaging (FCM)
+- Firebase Cloud Messaging (FCM) — outage reminders and silent background messages
 
 No analytics or tracking services are used.  
-The only exception to note is the Firebase Cloud Messaging SDK’s own diagnostics of the push service, described in sections 4.1 and 4.2.
+The only exception to note is the Firebase Cloud Messaging SDK’s own diagnostics of the push service, described in section 4.3.
+
+The app does not contain links to external services such as messengers or social networks.
 
 ---
 
@@ -208,7 +198,8 @@ The only exception to note is the Firebase Cloud Messaging SDK’s own diagnosti
 
 The app stores only:
 
-- widget settings (language, selected queues, UI preferences)
+- app and widget settings (language, selected queues, UI preferences)
+- notification settings (which notifications are on, chosen queues, lead time)
 - last retrieved schedule data
 - on Apple Watch, a copy of the schedule received from the backend or from your iPhone
 
@@ -237,7 +228,7 @@ Because the app does not collect or store personal data:
 - there is no data to request, export, delete, or modify
 - there is no account to manage
 
-If you uninstall the app, all local data (widget settings & cached schedule) is deleted automatically, including on Apple Watch.
+If you uninstall the app, all local data (settings and cached schedule) is deleted automatically, including on Apple Watch, along with any scheduled notifications and topic subscriptions.
 
 ---
 
