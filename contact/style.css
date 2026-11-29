@@ -398,7 +398,9 @@ h2 {
     max-width: 220px; text-align: center;
     font-size: 14px; font-weight: 550; color: var(--text-2);
 }
+.gallery--phones { flex-wrap: wrap; row-gap: 48px; max-width: 1000px; margin-inline: auto; }
 .gallery--phones .iphone { --w: 250px; }
+.gallery--phones figure { width: 250px; }
 .gallery--watches {
     display: grid; grid-template-columns: repeat(3, 230px);
     justify-content: center; gap: 48px 56px;
@@ -415,6 +417,7 @@ h2 {
     max-width: 820px;
 }
 .card--email { grid-column: 1 / -1; padding: 22px; }
+.card--wide { grid-column: 1 / -1; }
 .card--email .email { font-size: clamp(17px, 2.4vw, 22px); }
 .card {
     display: flex; align-items: center; gap: 14px;
@@ -555,7 +558,9 @@ h2 {
     .gallery::-webkit-scrollbar { display: none; }
     .gallery figure { scroll-snap-align: start; }
     .gallery--watches { display: flex; flex-wrap: nowrap; }
+    .gallery--phones { flex-wrap: nowrap; max-width: none; }
     .gallery--phones .iphone { --w: 220px; }
+    .gallery--phones figure { width: 220px; }
     .gallery--watches figure { width: 190px; }
     .gallery--watches .watch { --w: 150px; }
 }
